@@ -17,16 +17,25 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  platform-matrix:
+    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@62f190ffabeb66974055bb10d6f60a9b087dc1b2
+    # Windows is not supported by the current Unix-oriented implementation.
+    with:
+      platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel"]'
+
   check:
     name: Format and lint
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
-
-      - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
+          persist-credentials: false
+
+      - uses: KyrboForge/actions/setup-rust@62f190ffabeb66974055bb10d6f60a9b087dc1b2
+        with:
+          components: rustfmt,clippy
+          cache-key: lint
       - uses: taiki-e/install-action@cargo-audit
 
       - name: Audit dependencies
@@ -44,26 +53,27 @@ jobs:
           jq empty schemas/binloom.schema.json
 
   test:
+    needs: platform-matrix
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
+        os: ${{ fromJSON(needs.platform-matrix.outputs.platforms) }}
 
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - if: matrix.os == 'ubuntu-latest'
-        run: rustup component add llvm-tools-preview
-      - if: matrix.os == 'ubuntu-latest'
+      - uses: KyrboForge/actions/setup-rust@62f190ffabeb66974055bb10d6f60a9b087dc1b2
+        with:
+          components: ${{ matrix.os == 'ubuntu-24.04' && 'llvm-tools-preview' || '' }}
+          cache-key: test-${{ matrix.os }}
+          cache-directories: ${{ matrix.os == 'ubuntu-24.04' && 'target/llvm-cov-target' || '' }}
+      - if: matrix.os == 'ubuntu-24.04'
         uses: taiki-e/install-action@cargo-llvm-cov
       - name: Run tests with coverage
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         run: cargo llvm-cov --all-targets --locked --cobertura --output-path coverage.xml --fail-under-lines 60
       - name: Run tests
-        if: matrix.os != 'ubuntu-latest'
+        if: matrix.os != 'ubuntu-24.04'
         run: cargo test --all-targets --locked
