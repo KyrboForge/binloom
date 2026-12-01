@@ -32,7 +32,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
 
     steps:
-      - uses: KyrboForge/actions/release-token@749e48b925f1911fa8fee07ef98403acb2718570 # main
+      - uses: KyrboForge/actions/release-token@c2d55d37fb9dc5c6fbe941cf729b3511d0388ceb # main
         id: release-token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
