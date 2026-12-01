@@ -32,7 +32,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
 
     steps:
-      - uses: KyrboForge/actions/release-token@c2d55d37fb9dc5c6fbe941cf729b3511d0388ceb # main
+      - uses: KyrboForge/actions/release-token@ba26790146e26ad0336fabde564612f489a0757a # main
         id: release-token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -189,8 +189,16 @@ jobs:
         working-directory: dist
         run: sha256sum *.gz binloomw > SHA256SUMS
 
+      # Use the repository-scoped Release App token to create protected v* tags.
+      - uses: KyrboForge/actions/release-token@ba26790146e26ad0336fabde564612f489a0757a # main
+        id: publish-token
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
       - uses: softprops/action-gh-release@v3
         with:
+          token: ${{ steps.publish-token.outputs.token }}
           tag_name: ${{ needs.prepare.outputs.tag }}
           name: ${{ needs.prepare.outputs.tag }}
           target_commitish: ${{ needs.prepare.outputs.commit }}
@@ -235,7 +243,7 @@ jobs:
     if: ${{ !contains(needs.prepare.outputs.tag, '-') && !contains(needs.prepare.outputs.tag, '+') }}
     permissions:
       contents: read
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@c727628e6d49ff1ca7a2194bb1cce586efeb3a62
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@ba26790146e26ad0336fabde564612f489a0757a # main
     with:
       package: binloom
       tag: ${{ needs.prepare.outputs.tag }}
