@@ -18,7 +18,7 @@ env:
 
 jobs:
   platform-matrix:
-    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@ba26790146e26ad0336fabde564612f489a0757a # main
+    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
     # Windows is not supported by the current Unix-oriented implementation.
     with:
       platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel"]'
@@ -32,7 +32,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: KyrboForge/actions/setup-rust@ba26790146e26ad0336fabde564612f489a0757a # main
+      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
         with:
           components: rustfmt,clippy
           cache-key: lint
@@ -64,7 +64,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: KyrboForge/actions/setup-rust@ba26790146e26ad0336fabde564612f489a0757a # main
+      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
         with:
           components: ${{ matrix.os == 'ubuntu-24.04' && 'llvm-tools-preview' || '' }}
           cache-key: test-${{ matrix.os }}
@@ -86,6 +86,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@ba26790146e26ad0336fabde564612f489a0757a # main
+      - uses: KyrboForge/actions/ci-gate@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
         with:
           results: ${{ toJSON(needs) }}
