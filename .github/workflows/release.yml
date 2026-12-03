@@ -21,7 +21,7 @@ env:
 jobs:
   prepare:
     name: Prepare release
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RELEASE_LINUX_RUNNER || 'ubuntu-latest' }}
 
     permissions:
       contents: write
@@ -32,7 +32,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
 
     steps:
-      - uses: KyrboForge/actions/release-token@749e48b925f1911fa8fee07ef98403acb2718570
+      - uses: KyrboForge/actions/release-token@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
         id: release-token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -44,7 +44,9 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.release-token.outputs.token }}
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+        with:
+          cache: 'false'
 
       - name: Update version and verify
         id: release
@@ -95,7 +97,7 @@ jobs:
   build:
     needs: prepare
     name: Build ${{ matrix.target }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ fromJSON(vars.RELEASE_RUNNERS || '{}')[matrix.target] || matrix.runner }}
 
     strategy:
       fail-fast: false
@@ -153,7 +155,7 @@ jobs:
     needs:
       - prepare
       - build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RELEASE_LINUX_RUNNER || 'ubuntu-latest' }}
 
     permissions:
       contents: write
@@ -189,8 +191,16 @@ jobs:
         working-directory: dist
         run: sha256sum *.gz binloomw > SHA256SUMS
 
+      # Use the repository-scoped Release App token to create protected v* tags.
+      - uses: KyrboForge/actions/release-token@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+        id: publish-token
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
       - uses: softprops/action-gh-release@v3
         with:
+          token: ${{ steps.publish-token.outputs.token }}
           tag_name: ${{ needs.prepare.outputs.tag }}
           name: ${{ needs.prepare.outputs.tag }}
           target_commitish: ${{ needs.prepare.outputs.commit }}
@@ -206,7 +216,7 @@ jobs:
     needs:
       - prepare
       - release
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RELEASE_LINUX_RUNNER || 'ubuntu-latest' }}
 
     permissions:
       contents: read
@@ -217,12 +227,21 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.commit }}
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+        with:
+          cache: 'false'
+      - uses: KyrboForge/actions/publish-rust-crate@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
 
-      - uses: rust-lang/crates-io-auth-action@v1
-        id: auth
-
-      - name: Publish to crates.io
-        run: cargo publish --locked
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+  update-homebrew-tap:
+    name: Open Homebrew formula update PR
+    needs:
+      - prepare
+      - release
+    if: ${{ !contains(needs.prepare.outputs.tag, '-') && !contains(needs.prepare.outputs.tag, '+') }}
+    permissions:
+      contents: read
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
