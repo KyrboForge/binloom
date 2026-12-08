@@ -32,7 +32,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
 
     steps:
-      - uses: KyrboForge/actions/release-token@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/release-token@5ebded4ed892721964510ed967e04cd7e9567e34 # main
         id: release-token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -44,7 +44,7 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.release-token.outputs.token }}
 
-      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/setup-rust@5ebded4ed892721964510ed967e04cd7e9567e34 # main
         with:
           cache: 'false'
 
@@ -192,7 +192,7 @@ jobs:
         run: sha256sum *.gz binloomw > SHA256SUMS
 
       # Use the repository-scoped Release App token to create protected v* tags.
-      - uses: KyrboForge/actions/release-token@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/release-token@5ebded4ed892721964510ed967e04cd7e9567e34 # main
         id: publish-token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -227,10 +227,10 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.commit }}
 
-      - uses: KyrboForge/actions/setup-rust@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/setup-rust@5ebded4ed892721964510ed967e04cd7e9567e34 # main
         with:
           cache: 'false'
-      - uses: KyrboForge/actions/publish-rust-crate@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+      - uses: KyrboForge/actions/publish-rust-crate@5ebded4ed892721964510ed967e04cd7e9567e34 # main
 
   update-homebrew-tap:
     name: Open Homebrew formula update PR
@@ -240,7 +240,7 @@ jobs:
     if: ${{ !contains(needs.prepare.outputs.tag, '-') && !contains(needs.prepare.outputs.tag, '+') }}
     permissions:
       contents: read
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@5ebded4ed892721964510ed967e04cd7e9567e34 # main
     with:
       tag: ${{ needs.prepare.outputs.tag }}
     secrets:
