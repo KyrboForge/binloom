@@ -240,7 +240,7 @@ jobs:
     if: ${{ !contains(needs.prepare.outputs.tag, '-') && !contains(needs.prepare.outputs.tag, '+') }}
     permissions:
       contents: read
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@752384fc116dbb49353e699f4c5ab4774dec791d # main
     with:
       tag: ${{ needs.prepare.outputs.tag }}
     secrets:
