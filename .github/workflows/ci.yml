@@ -28,7 +28,7 @@ jobs:
     runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
@@ -36,7 +36,7 @@ jobs:
         with:
           components: rustfmt,clippy
           cache-key: lint
-      - uses: taiki-e/install-action@cargo-audit
+      - uses: taiki-e/install-action@1f6a9b5e090c0e5f9ba06352ecbed1279fd846a5 # cargo-audit
 
       - name: Audit dependencies
         run: cargo audit
@@ -63,14 +63,14 @@ jobs:
         os: ${{ fromJSON(needs.platform-matrix.outputs.platforms) }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: KyrboForge/actions/setup-rust@5ebded4ed892721964510ed967e04cd7e9567e34 # main
         with:
           components: ${{ matrix.os == 'ubuntu-24.04' && 'llvm-tools-preview' || '' }}
           cache-key: test-${{ matrix.os }}
           cache-directories: ${{ matrix.os == 'ubuntu-24.04' && 'target/llvm-cov-target' || '' }}
       - if: matrix.os == 'ubuntu-24.04'
-        uses: taiki-e/install-action@cargo-llvm-cov
+        uses: taiki-e/install-action@efc5cb137f63878147bcf72bd52e4c393936dd94 # cargo-llvm-cov
       - name: Run tests with coverage
         if: matrix.os == 'ubuntu-24.04'
         run: cargo llvm-cov --all-targets --locked --cobertura --output-path coverage.xml --fail-under-lines 60
