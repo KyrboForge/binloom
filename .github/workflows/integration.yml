@@ -1,0 +1,15 @@
+name: Integration CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    uses: KyrboForge/actions/.github/workflows/rust-integration.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
+    with:
+      runner: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-24.04' }}
