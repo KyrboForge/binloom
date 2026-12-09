@@ -1,0 +1,26 @@
+name: Native runner benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      baseline-runner:
+        description: Provisioned baseline runner
+        type: string
+        default: macos-15-intel
+      candidate-runner:
+        description: Provisioned candidate runner
+        type: string
+        default: macos-15-intel
+      expected-host:
+        description: Required native Rust host
+        type: string
+        default: x86_64-apple-darwin
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    uses: KyrboForge/actions/.github/workflows/rust-runner-benchmark.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+    with:
+      baseline-runner: ${{ inputs.baseline-runner }}
+      candidate-runner: ${{ inputs.candidate-runner }}
+      expected-host: ${{ inputs.expected-host }}
+      test-runner: nextest
