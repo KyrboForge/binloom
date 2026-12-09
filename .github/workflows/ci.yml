@@ -15,6 +15,9 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  routes:
+    uses: KyrboForge/actions/.github/workflows/rust-runner-routing.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+
   platform-matrix:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -25,7 +28,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: KyrboForge/actions/rust-change-detection@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/rust-change-detection@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         id: select
         with:
           platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel"]'
@@ -39,13 +42,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: KyrboForge/actions/setup-rust@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/setup-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         with:
           components: rustfmt,clippy
           cache-key: lint
       - uses: taiki-e/install-action@1f6a9b5e090c0e5f9ba06352ecbed1279fd846a5 # cargo-audit
 
-      - uses: KyrboForge/actions/actionlint@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/actionlint@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
       - name: Audit dependencies
         run: cargo audit
       - name: Check formatting
@@ -61,9 +64,9 @@ jobs:
           jq empty schemas/binloom.schema.json
 
   test:
-    needs: platform-matrix
+    needs: [platform-matrix, routes]
     name: Test (${{ matrix.os }})
-    runs-on: ${{ fromJSON(vars.CI_RUNNERS || '{}')[matrix.os] || matrix.os }}
+    runs-on: ${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}
 
     strategy:
       fail-fast: false
@@ -72,28 +75,46 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: KyrboForge/actions/setup-rust@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/setup-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         with:
           components: ${{ matrix.os == 'ubuntu-24.04' && 'llvm-tools-preview' || '' }}
-          cache-key: test-${{ matrix.os }}
+          cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
+          shared-cache-key: ${{ matrix.os == 'ubuntu-24.04' && 'coverage-debug' || 'native-debug' }}
+          cache-key: ${{ matrix.os }}-${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}-${{ matrix.os == 'ubuntu-24.04' && 'rustc' || 'sccache' }}
           cache-directories: ${{ matrix.os == 'ubuntu-24.04' && 'target/llvm-cov-target' || '' }}
+      - if: matrix.os != 'ubuntu-24.04'
+        id: compiler-cache
+        uses: KyrboForge/actions/setup-sccache@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+        with:
+          cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
+          scope: native-debug-${{ matrix.os }}-${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}
       - if: matrix.os == 'ubuntu-24.04'
         uses: taiki-e/install-action@efc5cb137f63878147bcf72bd52e4c393936dd94 # cargo-llvm-cov
+      - if: matrix.os == 'ubuntu-24.04'
+        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        with:
+          tool: cargo-nextest@0.9.152
       - name: Run tests with coverage
         if: matrix.os == 'ubuntu-24.04'
-        run: cargo llvm-cov --all-targets --locked --cobertura --output-path coverage.xml --fail-under-lines 60
+        run: cargo llvm-cov nextest --all-targets --locked --no-fail-fast --cobertura --output-path coverage.xml --fail-under-lines 60
       - name: Run tests
         if: matrix.os != 'ubuntu-24.04'
-        run: cargo test --all-targets --locked
+        uses: KyrboForge/actions/test-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+        with:
+          runner: nextest
+      - if: ${{ always() && steps.compiler-cache.outputs.enabled == 'true' }}
+        name: Compiler cache statistics
+        shell: bash
+        run: sccache --show-stats || echo "::warning::Compiler cache statistics unavailable"
 
   ci-gate:
     name: CI Gate
     if: ${{ always() }}
-    needs: [platform-matrix, check, test]
+    needs: [routes, platform-matrix, check, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/ci-gate@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         with:
           results: ${{ toJSON(needs) }}
