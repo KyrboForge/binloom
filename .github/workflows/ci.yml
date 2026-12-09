@@ -1,10 +1,8 @@
 name: CI
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,10 +16,19 @@ env:
 
 jobs:
   platform-matrix:
-    uses: KyrboForge/actions/.github/workflows/rust-platform-matrix.yml@0f59052b4081bf92d302ba630657258902a98e79 # main
-    # Windows is not supported by the current Unix-oriented implementation.
-    with:
-      platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel"]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      platforms: ${{ steps.select.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: KyrboForge/actions/rust-change-detection@0f59052b4081bf92d302ba630657258902a98e79 # main
+        id: select
+        with:
+          platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel"]'
 
   check:
     name: Format and lint
@@ -38,6 +45,7 @@ jobs:
           cache-key: lint
       - uses: taiki-e/install-action@1f6a9b5e090c0e5f9ba06352ecbed1279fd846a5 # cargo-audit
 
+      - uses: KyrboForge/actions/actionlint@0f59052b4081bf92d302ba630657258902a98e79 # main
       - name: Audit dependencies
         run: cargo audit
       - name: Check formatting
