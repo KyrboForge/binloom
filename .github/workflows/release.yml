@@ -93,9 +93,11 @@ jobs:
             git push origin HEAD:main
           fi
 
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "tag=${release_tag}" >> "$GITHUB_OUTPUT"
-          echo "version=${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"
+          {
+            echo "commit=$(git rev-parse HEAD)"
+            echo "tag=${release_tag}"
+            echo "version=${RELEASE_VERSION}"
+          } >> "$GITHUB_OUTPUT"
 
   build:
     needs: prepare
@@ -199,7 +201,7 @@ jobs:
 
       - name: Generate checksums
         working-directory: dist
-        run: sha256sum *.gz binloomw > SHA256SUMS
+        run: sha256sum -- *.gz binloomw > SHA256SUMS
 
       # Use the repository-scoped Release App token to create protected v* tags.
       - uses: KyrboForge/actions/release-token@0f59052b4081bf92d302ba630657258902a98e79 # main
