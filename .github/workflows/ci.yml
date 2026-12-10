@@ -2,6 +2,20 @@ name: CI
 
 on:
   pull_request:
+  # Main-only warming on cache-relevant changes, not every source merge.
+  push:
+    branches: [main]
+    paths:
+      - '**/Cargo.toml'
+      - '**/Cargo.lock'
+      - 'rust-toolchain'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - '.config/nextest.toml'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/integration.yml'
+  schedule:
+    - cron: '57 3 * * 1,4'
   workflow_dispatch:
 
 permissions:
@@ -81,7 +95,7 @@ jobs:
       - uses: KyrboForge/actions/setup-rust@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         with:
           components: ${{ matrix.os == 'ubuntu-24.04' && 'llvm-tools-preview' || '' }}
-          cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
+          cache-policy: ${{ github.event_name == 'pull_request' && 'auto' || 'trusted' }}
           shared-cache-key: ${{ matrix.os == 'ubuntu-24.04' && 'coverage-debug' || 'native-debug' }}
           cache-key: ${{ matrix.os }}-${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}-${{ matrix.os == 'ubuntu-24.04' && 'rustc' || 'sccache' }}
           cache-directories: ${{ matrix.os == 'ubuntu-24.04' && 'target/llvm-cov-target' || '' }}
@@ -89,7 +103,7 @@ jobs:
         id: compiler-cache
         uses: KyrboForge/actions/setup-sccache@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         with:
-          cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
+          cache-policy: ${{ github.event_name == 'pull_request' && 'auto' || 'trusted' }}
           scope: native-debug-${{ matrix.os }}-${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}
       - if: matrix.os == 'ubuntu-24.04'
         uses: taiki-e/install-action@66e4730096430e3fa27ebaa8b622c42fb1d34fa1 # cargo-llvm-cov
