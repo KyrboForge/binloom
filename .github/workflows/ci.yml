@@ -75,6 +75,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: KyrboForge/actions/setup-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         with:
           components: ${{ matrix.os == 'ubuntu-24.04' && 'llvm-tools-preview' || '' }}
@@ -97,6 +100,28 @@ jobs:
       - name: Run tests with coverage
         if: matrix.os == 'ubuntu-24.04'
         run: cargo llvm-cov nextest --all-targets --locked --no-fail-fast --cobertura --output-path coverage.xml --fail-under-lines 60
+      - name: Export LCOV without rerunning tests
+        id: sonar-coverage
+        if: >-
+          matrix.os == 'ubuntu-24.04' && vars.SONAR_ENABLED == 'true' &&
+          ((github.event_name == 'pull_request' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.base.ref == github.event.repository.default_branch &&
+            github.actor != 'dependabot[bot]') ||
+           (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+        continue-on-error: true
+        run: |
+          mkdir -p coverage
+          cargo llvm-cov report --lcov --output-path coverage/lcov.info
+      - name: Publish SonarQube Cloud analysis
+        if: steps.sonar-coverage.outcome == 'success'
+        continue-on-error: true
+        uses: KyrboForge/actions/sonar-scan@df3bd8b04d4f1119088974528cb8d7ffcb373260 # main
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          organization: ${{ vars.SONAR_ORGANIZATION }}
+          coverage-reports: coverage/lcov.info
       - name: Run tests
         if: matrix.os != 'ubuntu-24.04'
         uses: KyrboForge/actions/test-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main

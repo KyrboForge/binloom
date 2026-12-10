@@ -15,6 +15,15 @@
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License"></a>
 </p>
 
+<p align="center">
+  <a href="https://sonarcloud.io/dashboard?id=KyrboForge_binloom"><img src="https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_binloom&amp;metric=alert_status" alt="Quality Gate"></a>
+  <a href="https://sonarcloud.io/dashboard?id=KyrboForge_binloom"><img src="https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_binloom&amp;metric=coverage" alt="Coverage"></a>
+  <a href="https://sonarcloud.io/dashboard?id=KyrboForge_binloom"><img src="https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_binloom&amp;metric=sqale_rating" alt="Maintainability"></a>
+  <a href="https://sonarcloud.io/dashboard?id=KyrboForge_binloom"><img src="https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_binloom&amp;metric=reliability_rating" alt="Reliability"></a>
+  <a href="https://sonarcloud.io/dashboard?id=KyrboForge_binloom"><img src="https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_binloom&amp;metric=security_rating" alt="Security"></a>
+  <a href="https://sonarcloud.io/dashboard?id=KyrboForge_binloom"><img src="https://sonarcloud.io/api/project_badges/measure?project=KyrboForge_binloom&amp;metric=duplicated_lines_density" alt="Duplicated Lines"></a>
+</p>
+
 Binloom is a small, repository-local manager for developer tools distributed
 as release binaries or crates.io packages. It gives every contributor and CI
 job the same pinned executables without a global Binloom installation.
