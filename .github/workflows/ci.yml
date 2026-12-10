@@ -16,7 +16,7 @@ env:
 
 jobs:
   routes:
-    uses: KyrboForge/actions/.github/workflows/rust-runner-routing.yml@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+    uses: KyrboForge/actions/.github/workflows/rust-runner-routing.yml@0536ce33d542e411385ce335a2609bd77a6e1998 # main
 
   platform-matrix:
     runs-on: ubuntu-latest
@@ -28,7 +28,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: KyrboForge/actions/rust-change-detection@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+      - uses: KyrboForge/actions/rust-change-detection@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         id: select
         with:
           platforms: '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","macos-15-intel"]'
@@ -42,13 +42,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: KyrboForge/actions/setup-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+      - uses: KyrboForge/actions/setup-rust@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         with:
           components: rustfmt,clippy
           cache-key: lint
       - uses: taiki-e/install-action@33f42e9eaec87e8ba8590144ac6b35a40cc3307e # cargo-audit
 
-      - uses: KyrboForge/actions/actionlint@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+      - uses: KyrboForge/actions/actionlint@0536ce33d542e411385ce335a2609bd77a6e1998 # main
       - name: Audit dependencies
         run: cargo audit
       - name: Check formatting
@@ -75,7 +75,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: KyrboForge/actions/setup-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+      - uses: KyrboForge/actions/setup-rust@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         with:
           components: ${{ matrix.os == 'ubuntu-24.04' && 'llvm-tools-preview' || '' }}
           cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
@@ -84,7 +84,7 @@ jobs:
           cache-directories: ${{ matrix.os == 'ubuntu-24.04' && 'target/llvm-cov-target' || '' }}
       - if: matrix.os != 'ubuntu-24.04'
         id: compiler-cache
-        uses: KyrboForge/actions/setup-sccache@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+        uses: KyrboForge/actions/setup-sccache@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         with:
           cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
           scope: native-debug-${{ matrix.os }}-${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}
@@ -99,7 +99,7 @@ jobs:
         run: cargo llvm-cov nextest --all-targets --locked --no-fail-fast --cobertura --output-path coverage.xml --fail-under-lines 60
       - name: Run tests
         if: matrix.os != 'ubuntu-24.04'
-        uses: KyrboForge/actions/test-rust@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+        uses: KyrboForge/actions/test-rust@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         with:
           runner: nextest
       - if: ${{ always() && steps.compiler-cache.outputs.enabled == 'true' }}
@@ -115,6 +115,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
+      - uses: KyrboForge/actions/ci-gate@0536ce33d542e411385ce335a2609bd77a6e1998 # main
         with:
           results: ${{ toJSON(needs) }}
