@@ -46,7 +46,7 @@ jobs:
         with:
           components: rustfmt,clippy
           cache-key: lint
-      - uses: taiki-e/install-action@5895f91de4427fbdb0c92d07de0f1ab559c6bf47 # cargo-audit
+      - uses: taiki-e/install-action@601dfdc8a3067a4944500f0d2be77f6a362bd059 # cargo-audit
 
       - uses: KyrboForge/actions/actionlint@33e5251fbd3a49f19d84ecb351c5898a2cd9bff3 # main
       - name: Audit dependencies
@@ -89,7 +89,7 @@ jobs:
           cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
           scope: native-debug-${{ matrix.os }}-${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}
       - if: matrix.os == 'ubuntu-24.04'
-        uses: taiki-e/install-action@1e54ed763deecfeabc863155de20b1193a18721b # cargo-llvm-cov
+        uses: taiki-e/install-action@eaa34fc5f75c79d98059fe0ff7f05daa4b8d9b3c # cargo-llvm-cov
       - if: matrix.os == 'ubuntu-24.04'
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
