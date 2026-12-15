@@ -46,7 +46,7 @@ jobs:
         with:
           components: rustfmt,clippy
           cache-key: lint
-      - uses: taiki-e/install-action@d5571feaf0c8ff6854640432b6470e113fcd17d1 # cargo-audit
+      - uses: taiki-e/install-action@edc66f659937b25053eb3c2c7df64ad723da45a4 # cargo-audit
 
       - uses: KyrboForge/actions/actionlint@69849ed65c6791f46e22f1850642c5c69c823a2e # main
       - name: Audit dependencies
@@ -89,9 +89,9 @@ jobs:
           cache-policy: ${{ github.event_name == 'workflow_dispatch' && 'trusted' || 'auto' }}
           scope: native-debug-${{ matrix.os }}-${{ fromJSON(needs.routes.outputs.ci)[matrix.os] || matrix.os }}
       - if: matrix.os == 'ubuntu-24.04'
-        uses: taiki-e/install-action@e69b7c43b3048e1a85079189804787fb0c941f13 # cargo-llvm-cov
+        uses: taiki-e/install-action@d4ce87473e2fdf9536e9dd9596103a05b6c0b656 # cargo-llvm-cov
       - if: matrix.os == 'ubuntu-24.04'
-        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
         with:
           tool: cargo-nextest@0.9.154
       - name: Run tests with coverage
