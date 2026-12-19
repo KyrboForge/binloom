@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   integration:
-    uses: KyrboForge/actions/.github/workflows/rust-integration.yml@d84a8bca1e2378ff2fe071da00391edd7ae7d7d1 # main
+    uses: KyrboForge/actions/.github/workflows/rust-integration.yml@c9df52959f7a15a11f32935907ef379d52f4cb46 # main
     with:
       runner: ${{ vars.CI_LINUX_RUNNER || '' }}
       test-runner: nextest
