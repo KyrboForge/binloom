@@ -18,7 +18,7 @@ permissions:
   contents: read
 jobs:
   benchmark:
-    uses: KyrboForge/actions/.github/workflows/rust-runner-benchmark.yml@c9df52959f7a15a11f32935907ef379d52f4cb46 # main
+    uses: KyrboForge/actions/.github/workflows/rust-runner-benchmark.yml@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
     with:
       baseline-runner: ${{ inputs.baseline-runner }}
       candidate-runner: ${{ inputs.candidate-runner }}
