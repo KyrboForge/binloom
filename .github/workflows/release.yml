@@ -20,7 +20,7 @@ env:
 
 jobs:
   routes:
-    uses: KyrboForge/actions/.github/workflows/rust-runner-routing.yml@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
+    uses: KyrboForge/actions/.github/workflows/rust-runner-routing.yml@c1512a8cac09e594d2c5edfb80464ccbb62fc473 # main
 
   prepare:
     name: Prepare release
@@ -35,7 +35,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
 
     steps:
-      - uses: KyrboForge/actions/release-token@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
+      - uses: KyrboForge/actions/release-token@c1512a8cac09e594d2c5edfb80464ccbb62fc473 # main
         id: release-token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -47,7 +47,7 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.release-token.outputs.token }}
 
-      - uses: KyrboForge/actions/setup-rust@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
+      - uses: KyrboForge/actions/setup-rust@c1512a8cac09e594d2c5edfb80464ccbb62fc473 # main
         with:
           cache: 'false'
 
@@ -207,7 +207,7 @@ jobs:
         run: sha256sum -- *.gz binloomw > SHA256SUMS
 
       # Use the repository-scoped Release App token to create protected v* tags.
-      - uses: KyrboForge/actions/release-token@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
+      - uses: KyrboForge/actions/release-token@c1512a8cac09e594d2c5edfb80464ccbb62fc473 # main
         id: publish-token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -242,10 +242,10 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.commit }}
 
-      - uses: KyrboForge/actions/setup-rust@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
+      - uses: KyrboForge/actions/setup-rust@c1512a8cac09e594d2c5edfb80464ccbb62fc473 # main
         with:
           cache: 'false'
-      - uses: KyrboForge/actions/publish-rust-crate@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
+      - uses: KyrboForge/actions/publish-rust-crate@c1512a8cac09e594d2c5edfb80464ccbb62fc473 # main
 
   update-homebrew-tap:
     name: Open Homebrew formula update PR
@@ -255,7 +255,7 @@ jobs:
     if: ${{ !contains(needs.prepare.outputs.tag, '-') && !contains(needs.prepare.outputs.tag, '+') }}
     permissions:
       contents: read
-    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@eb49546ece216fb6776ec1e81d24b540a0a061aa # main
+    uses: KyrboForge/actions/.github/workflows/update-homebrew-tap.yml@c1512a8cac09e594d2c5edfb80464ccbb62fc473 # main
     with:
       tag: ${{ needs.prepare.outputs.tag }}
     secrets:
