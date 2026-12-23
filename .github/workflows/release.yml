@@ -51,7 +51,7 @@ jobs:
         with:
           cache: 'false'
 
-      - uses: taiki-e/install-action@3dcb9a8bea4012ad31c13ae446ff112f9f537e36 # cargo-audit
+      - uses: taiki-e/install-action@094b90c113e58402d6634fc177a20c8eb14cd320 # cargo-audit
       - name: Update version and verify
         id: release
         shell: bash
@@ -141,7 +141,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - if: matrix.builder == 'cross'
-        uses: taiki-e/install-action@90290de42468b269add7a2008c384b5c11daaaad # cross
+        uses: taiki-e/install-action@45675cbe6f3d8d0c154b6f7b4482fa230c77a9ea # cross
 
       - name: Test release target
         run: ${{ matrix.builder }} test --locked --all-targets --target ${{ matrix.target }}
