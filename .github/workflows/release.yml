@@ -51,7 +51,7 @@ jobs:
         with:
           cache: 'false'
 
-      - uses: taiki-e/install-action@094b90c113e58402d6634fc177a20c8eb14cd320 # cargo-audit
+      - uses: taiki-e/install-action@4a886301f9cabe33603dacc88a693247f1bae474 # cargo-audit
       - name: Update version and verify
         id: release
         shell: bash
@@ -141,7 +141,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - if: matrix.builder == 'cross'
-        uses: taiki-e/install-action@45675cbe6f3d8d0c154b6f7b4482fa230c77a9ea # cross
+        uses: taiki-e/install-action@7872a7a7f194f3a568a79060903c6b7a7d4df6da # cross
 
       - name: Test release target
         run: ${{ matrix.builder }} test --locked --all-targets --target ${{ matrix.target }}
@@ -213,7 +213,7 @@ jobs:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
-      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           token: ${{ steps.publish-token.outputs.token }}
           tag_name: ${{ needs.prepare.outputs.tag }}
